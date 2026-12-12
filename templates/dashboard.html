@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Claimora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h2><a class="brand-link" href="{{ url_for('dashboard') }}">Claimora</a></h2>
+        <nav aria-label="Main navigation">
+            <a class="nav-active" aria-current="page" href="{{ url_for('dashboard') }}">Home</a>
+            <a href="{{ url_for('about') }}">About</a>
+            <a href="{{ url_for('logout' if logged else 'login') }}">Logout</a>
+        </nav>
+    </header>
+
+    <main class="dashboard">
+        <div class="dashboard-heading">
+            <div>
+                <h1>Welcome, {{ user_name }}</h1>
+                <p>Keep track of your product warranties.</p>
+            </div>
+
+            <button id="newRegistration">New Warranty Registration</button>
+        </div>
+
+        <p class="dashboard-table-hint">Your saved warranties <span>· Scroll sideways on smaller screens to see actions</span></p>
+        <section class="warranty-panel" aria-label="Your warranties">
+            <div class="warranty-header">
+                <span>Product</span>
+                <span>Status</span>
+                <span>Days Left</span>
+                <span>Actions</span>
+            </div>
+
+            {% if warranties %}
+                {% for warranty in warranties %}
+                    <div class="warranty-row"
+                         data-warranty-id="{{ warranty.id }}">
+                        <span>{{ warranty.manufacturer }} {{ warranty.product_name }}</span>
+
+                        <span class="{% if warranty.status == 'Active' %}active-status{% elif warranty.status == 'Expiring Soon' %}expiring-status{% else %}expired-status{% endif %}">
+                            {{ warranty.status }}
+                        </span>
+
+                        <span>{{ warranty.days_left }}</span>
+
+                        <span class="warranty-actions">
+                            {% if warranty.registration_url %}
+                                <a class="action-btn register-btn"
+                                href="{{ warranty.registration_url }}"
+                                data-claimora-autofill="register"
+                                target="_blank"
+                                rel="noopener noreferrer">
+                                    <span class="action-icon">↗</span>
+                                    Register Warranty
+                                </a>
+                            {% endif %}
+
+                            {% if warranty.claim_url %}
+                                <a class="action-btn claim-btn"
+                                href="{{ warranty.claim_url }}"
+                                data-claimora-autofill="claim"
+                                target="_blank"
+                                rel="noopener noreferrer">
+                                    <span class="action-icon">🛠</span>
+                                    Claim Warranty
+                                </a>
+                            {% endif %}
+
+                            {% if warranty.has_invoice %}
+                                <a class="action-btn invoice-btn" href="{{ url_for('warranty_invoice', warranty_id=warranty.id) }}" target="_blank" rel="noopener noreferrer">View Invoice</a>
+                            {% endif %}
+                            <a class="action-btn demo-btn" href="{{ url_for('autofill_demo') }}" data-claimora-autofill="demo" target="_blank" rel="noopener noreferrer">Test Autofill</a>
+                            {% if not warranty.registration_url and not warranty.claim_url %}
+                                <span>Brand links unavailable</span>
+                            {% endif %}
+                        </span>
+
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="warranty-row">
+                    <span>No warranties registered yet. Use the button above to add your first product.</span>
+                    <span>—</span>
+                    <span>—</span>
+                    <span>—</span>
+                </div>
+            {% endif %}
+        </section>
+        <p class="dashboard-note">Manufacturer links may lead to support pages rather than a dedicated registration form. Install the Claimora extension to assist with filling supported forms; you always review and submit them yourself.</p>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

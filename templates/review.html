@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Invoice | Claimora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% with notices = get_flashed_messages(category_filter=["error"]) %}
+    {% if notices %}
+    <div class="auth-toast" role="alert" aria-live="assertive">
+        <span class="auth-toast-symbol" aria-hidden="true">!</span>
+        <span class="auth-toast-text">{{ notices[-1] }}</span>
+        <button type="button" class="auth-toast-close" aria-label="Dismiss error" onclick="this.closest('.auth-toast').remove()">&times;</button>
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <header>
+        <h2><a class="brand-link" href="{{ url_for('dashboard') }}">Claimora</a></h2>
+        <nav aria-label="Main navigation">
+            <a href="{{ url_for('dashboard') }}">Home</a>
+            <a href="{{ url_for('about') }}">About</a>
+            <a href="{{ url_for('logout' if logged else 'login') }}">Logout</a>
+        </nav>
+    </header>
+
+    <main class="review-page">
+        <h1 id="review-details">Review Your Details</h1>
+        <p>Check the information before registering your warranty.</p>
+        {% if extraction_note %}<p class="extraction-note">{{ extraction_note }}</p>{% endif %}
+
+        
+        <section class="review-section">
+            <h2>Invoice Preview</h2>
+
+            <p>{{ invoice_display_name or "No invoice selected" }}</p>
+
+            {% if invoice_filename %}
+                {% set extension = invoice_filename.rsplit('.', 1)[-1].lower() %}
+
+                <div class="invoice-toolbar">
+                    <button type="button" id="zoomOut">−</button>
+                    <span id="zoomLevel">100%</span>
+                    <button type="button" id="zoomIn">+</button>
+                    <button type="button" id="zoomReset">Reset</button>
+                </div>
+
+                <div id="invoiceViewport">
+                    {% if extension == 'pdf' %}
+                        <iframe
+                            id="invoiceFrame"
+                            src="{{ url_for('invoice_preview') }}"
+                            title="Invoice PDF Preview">
+                        </iframe>
+                    {% elif extension in ['jpg', 'jpeg', 'png', 'webp'] %}
+                        <img
+                            id="invoiceImage"
+                            src="{{ url_for('invoice_preview') }}"
+                            alt="Uploaded invoice preview">
+                    {% else %}
+                        <p>Preview is unavailable for this file type.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </section>
+
+
+        <form id="reviewForm" action="/review" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <section class="review-section">
+                <h2>Customer Details</h2>
+
+                <div class="review-grid">
+                    <label>First Name *
+                        <input
+                            type="text"
+                            id="firstName"
+                            name="first_name"
+                            value="{{ user_name.split(' ')[0] }}"
+                            required
+                        >
+                    </label>
+
+                    <label>Last Name
+                        <input
+                            type="text"
+                            id="lastName"
+                            name="last_name"
+                            value="{{ ' '.join(user_name.split(' ')[1:]) }}"
+                        >
+                    </label>
+
+                    <label>Email *
+                        <input
+                            type="email"
+                            id="email"
+                            name="customer_email"
+                            value="{{ user_email }}"
+                            readonly
+                            required
+                        >
+                    </label>
+
+                    <label>Phone Number *
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            value="{{ user_phone }}"
+                            required
+                        >
+                    </label>
+                </div>
+            </section>
+
+            <section class="review-section">
+                <h2>Product Details</h2>
+
+                <div class="review-grid">
+                    <label>Manufacturer *
+                        <input
+                            type="text"
+                            id="manufacturer"
+                            name="manufacturer"
+                            value="{{ invoice_data.get('manufacturer', '') }}"
+                            required
+                        >
+                    </label>
+
+                    <label>Product Name *
+                        <input
+                            type="text"
+                            id="productName"
+                            name="product_name"
+                            value="{{ invoice_data.get('product_name', '') }}"
+                            required
+                        >
+                    </label>
+
+                    <label>Model Number
+                        <input
+                            type="text"
+                            id="modelNumber"
+                            name="model_number"
+                            value="{{ invoice_data.get('model_number', '') }}"
+                        >
+                    </label>
+
+                    <label>Seller
+                        <input
+                            type="text"
+                            id="seller"
+                            name="seller"
+                            value="{{ invoice_data.get('seller', '') }}"
+                        >
+                    </label>
+
+                    <label>Purchase Platform *
+                        {% set platform_value = invoice_data.get('marketplace', '') %}
+                        <select id="platform" name="marketplace" required>
+                            <option value="">Select platform</option>
+                            <option value="Amazon" {% if platform_value == 'Amazon' %}selected{% endif %}>Amazon</option>
+                            <option value="Flipkart" {% if platform_value == 'Flipkart' %}selected{% endif %}>Flipkart</option>
+                            <option value="Official Website" {% if platform_value == 'Official Website' %}selected{% endif %}>Official Website</option>
+                            <option value="Offline Store" {% if platform_value == 'Offline Store' %}selected{% endif %}>Offline Store</option>
+                            <option value="Other" {% if platform_value == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </label>
+                </div>
+            </section>
+
+            <section class="review-section">
+                <h2>Purchase and Warranty Details</h2>
+
+                <div class="review-grid">
+                    <label>Order Number
+                        <input
+                            type="text"
+                            id="orderNumber"
+                            name="order_number"
+                            value="{{ invoice_data.get('order_number', '') }}"
+                        >
+                    </label>
+
+                    <label>Invoice Number
+                        <input
+                            type="text"
+                            id="invoiceNumber"
+                            name="invoice_number"
+                            value="{{ invoice_data.get('invoice_number', '') }}"
+                        >
+                    </label>
+
+                    <label>Purchase Date *
+                        <input
+                            type="date"
+                            id="purchaseDate"
+                            name="purchase_date"
+                            value="{{ invoice_data.get('purchase_date', '') }}"
+                            required
+                        >
+                    </label>
+
+                    <label>Warranty Duration (months) *
+                        <input
+                            type="number"
+                            id="warrantyMonths"
+                            name="warranty_months"
+                            min="1"
+                            max="120"
+                            value="{{ invoice_data.get('warranty_months', '') }}"
+                            required
+                        >
+                    </label>
+                </div>
+
+                <p id="expiryDate">Expiry date will appear here.</p>
+            </section>
+            
+
+            <button type="submit">Confirm Details</button>
+        </form>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Claimora Autofill",
+  "version": "1.4.0",
+  "description": "Prefill warranty forms with review and explicit consent on redirected domains.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:5000/*",
+    "http://localhost:5000/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1:5000/*",
+        "http://localhost:5000/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

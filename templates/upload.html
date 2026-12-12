@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Invoice | Claimora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% with notices = get_flashed_messages(category_filter=["error"]) %}
+    {% if notices %}
+    <div class="auth-toast" role="alert" aria-live="assertive">
+        <span class="auth-toast-symbol" aria-hidden="true">!</span>
+        <span class="auth-toast-text">{{ notices[-1] }}</span>
+        <button type="button" class="auth-toast-close" aria-label="Dismiss error" onclick="this.closest('.auth-toast').remove()">&times;</button>
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <header>
+        <h2><a class="brand-link" href="{{ url_for('dashboard') }}">Claimora</a></h2>
+        <nav aria-label="Main navigation">
+            <a href="{{ url_for('dashboard') }}">Home</a>
+            <a href="{{ url_for('about') }}">About</a>
+            <a href="{{ url_for('logout' if logged else 'login') }}">Logout</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Upload Invoice</h1>
+        <p>Select your purchase invoice to begin warranty registration.</p>
+
+        <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input
+                type="file"
+                id="invoice"
+                name="invoice"
+                accept=".pdf,.jpg,.jpeg,.png,.webp"
+                required
+            >
+
+            <p id="fileName" role="status" aria-live="polite">No invoice selected</p>
+            <p class="file-help">Supported: PDF, JPG, PNG and WebP · Maximum 8 MB</p>
+
+            <button type="submit">Continue</button>
+        </form>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

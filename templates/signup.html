@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | Claimora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+</head>
+<body>
+    <header>
+        <h2><a class="brand-link" href="{{ url_for('home') }}">Claimora</a></h2>
+        <nav aria-label="Main navigation">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('about') }}">About</a>
+            <a href="{{ url_for('logout' if logged else 'login') }}">Login</a>
+        </nav>
+    </header>
+
+    {% if error %}
+    <div class="auth-toast" id="authToast" role="alert" aria-live="assertive">
+        <span class="auth-toast-symbol" aria-hidden="true">!</span>
+        <span class="auth-toast-text">{{ error }}</span>
+        <button type="button" class="auth-toast-close" aria-label="Dismiss error" onclick="this.closest('.auth-toast').remove()">&times;</button>
+    </div>
+    {% endif %}
+
+    <main>
+        <h1>Create Account</h1>
+        <p>Join Claimora to manage your product warranties.</p>
+
+        <form id="signupForm" action="/signup" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" id="name" name="name" value="{{ name | default('') }}" autocomplete="name" aria-label="Full name" placeholder="Full name" required>
+            <input type="email" id="email" name="email" value="{{ email | default('') }}" autocomplete="email" aria-label="Email address" placeholder="Email address" required>
+            <input type="password" id="password" name="password" autocomplete="new-password" aria-label="Create password" placeholder="Create password" minlength="8" required>
+            <button type="submit">Sign Up</button>
+        </form>
+
+        <p>Already have an account? <a href="/login">Log in</a></p>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

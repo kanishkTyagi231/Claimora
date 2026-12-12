@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn how Claimora organizes invoices, tracks warranties and helps with manufacturer registration forms.">
+    <title>About | Claimora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h2><a class="brand-link" href="{{ url_for('dashboard') if session.get('user_id') else url_for('home') }}">Claimora</a></h2>
+        <nav aria-label="Main navigation">
+            <a href="{{ url_for('dashboard') if session.get('user_id') else url_for('home') }}">Home</a>
+            <a class="nav-active" href="{{ url_for('about') }}" aria-current="page">About</a>
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="about-page">
+        <div class="about-intro">
+            <span class="eyebrow">ABOUT CLAIMORA</span>
+            <h1>Keep your warranties in one place.</h1>
+            <p>Claimora is a web-based system that helps you organize purchase details, track warranty dates and reach manufacturer warranty services more easily.</p>
+        </div>
+
+        <section class="about-panel" aria-labelledby="about-how-heading">
+            <div class="about-section-heading">
+                <h2 id="about-how-heading">How Claimora works</h2>
+                <p>A simple process, from your invoice to the warranty dashboard.</p>
+            </div>
+            <div class="about-steps">
+                <article class="about-step">
+                    <span class="step-number">01</span>
+                    <h3>Upload your invoice</h3>
+                    <p>Add a purchase invoice. Claimora attempts to read available details from digital PDFs and supported invoice images.</p>
+                </article>
+                <article class="about-step">
+                    <span class="step-number">02</span>
+                    <h3>Review and save</h3>
+                    <p>Check the product information, fill any missing fields, and save the warranty with its purchase date and duration.</p>
+                </article>
+                <article class="about-step">
+                    <span class="step-number">03</span>
+                    <h3>Track and take action</h3>
+                    <p>See warranty status and days remaining, then use available manufacturer registration or claim links.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="about-panel about-automation" aria-labelledby="about-extension-heading">
+            <div>
+                <span class="eyebrow eyebrow-dark">BROWSER ASSISTANCE</span>
+                <h2 id="about-extension-heading">Less repetitive form filling</h2>
+                <p>The optional Claimora Chrome extension can try to prefill recognized fields on supported manufacturer forms using warranty details you've saved. Form layouts vary, so you should check every field and submit the form yourself.</p>
+                <p class="about-disclaimer">Claimora is an independent academic project. Links and autofill assistance do not guarantee warranty registration or claims approval.</p>
+            </div>
+            <a class="cta-link" href="{{ url_for('dashboard') if session.get('user_id') else url_for('login') }}">{{ 'Open Dashboard' if session.get('user_id') else 'Get Started' }}</a>
+        </section>
+    </main>
+</body>
+</html>

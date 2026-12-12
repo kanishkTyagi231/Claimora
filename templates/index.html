@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claimora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+</head>
+<body>
+    <header>
+        <h2><a class="brand-link" href="{{ url_for('home') }}">Claimora</a></h2>
+        <nav aria-label="Main navigation">
+            <a class="nav-active" aria-current="page" href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('about') }}">About</a>
+            <a href="{{ url_for('logout' if logged else 'login') }}">Login</a>
+        </nav>
+    </header>
+<main>
+    <h1>Claimora</h1>
+    <p>Warranty Registration and Management System</p>
+    <button id="getStarted">Get Started</button>
+</main>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

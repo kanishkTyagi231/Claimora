@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claimora Warranty Registration Demo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+        <h2><a class="brand-link" href="{{ url_for('dashboard') }}">Claimora</a></h2>
+        <nav aria-label="Main navigation">
+            <a href="{{ url_for('dashboard') }}">Home</a>
+            <a href="{{ url_for('about') }}">About</a>
+            <a href="{{ url_for('logout' if logged else 'login') }}">Logout</a>
+        </nav>
+    </header>
+<main class="review-page">
+    <h1>Warranty Registration Demo</h1>
+    <p>This is a local test form. The extension can fill matching fields here, but no data is submitted or shared with a manufacturer.</p>
+    <p><strong>To test:</strong> Open the dashboard, click <strong>Test Autofill</strong> beside a saved warranty, and check that the fields below fill automatically.</p>
+    <form action="#" method="get" onsubmit="return false;">
+        <section class="review-section">
+            <h2>Test Autofill</h2>
+            <div class="review-grid">
+                <label>Full Name<input name="customer_name" type="text" autocomplete="name"></label>
+                <label>Email Address<input name="customer_email" type="email" autocomplete="email"></label>
+                <label>Phone Number<input name="customer_phone" type="tel" autocomplete="tel"></label>
+                <label>Brand<input name="manufacturer" type="text"></label>
+                <label>Product Name<input name="product_name" type="text"></label>
+                <label>Model Number<input name="model_number" type="text"></label>
+                <label>Purchase Date<input name="purchase_date" type="date"></label>
+                <label>Invoice Number<input name="invoice_number" type="text"></label>
+                <label>Order Number<input name="order_number" type="text"></label>
+                <label>Warranty Duration<input name="warranty_months" type="number"></label>
+            </div>
+        </section>
+    </form>
+</main>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
